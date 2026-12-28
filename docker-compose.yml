@@ -17,6 +17,32 @@ services:
       retries: 10
       start_period: 5s
 
+  whatsapp-service:
+    build:
+      context: ./whatsapp-service
+      dockerfile: Dockerfile
+    container_name: monitor_whatsapp_service
+    restart: unless-stopped
+    shm_size: "512mb"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - TZ=America/La_Paz
+      - WHATSAPP_SERVICE_TOKEN=monitor_wa_internal_secret_2026
+      - WWEBJS_CLIENT_ID=monitor-servicios
+      - WWEBJS_AUTH_PATH=/app/.wwebjs_auth
+      - WWEBJS_CACHE_PATH=/app/.wwebjs_cache
+    volumes:
+      # Sesión y caché de WhatsApp Web persistentes entre reinicios
+      - wwebjs_auth:/app/.wwebjs_auth
+      - wwebjs_cache:/app/.wwebjs_cache
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   monitor-servicios:
     build:
       context: .
@@ -24,9 +50,11 @@ services:
     container_name: monitor_servicios_app
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     depends_on:
       mongodb:
+        condition: service_healthy
+      whatsapp-service:
         condition: service_healthy
     environment:
       - NODE_ENV=production
@@ -39,9 +67,15 @@ services:
       - VAPID_PRIVATE_KEY=5skVqmzYwbWxDmTIo5CO63PJJoZpUq4cFDgvWAAhURA
       - VAPID_SUBJECT=mailto:admin@monitordeservicios.local
       - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - WHATSAPP_SERVICE_URL=http://whatsapp-service:3001
+      - WHATSAPP_SERVICE_TOKEN=monitor_wa_internal_secret_2026
 
 volumes:
   mongo_data:
     driver: local
   mongo_config:
+    driver: local
+  wwebjs_auth:
+    driver: local
+  wwebjs_cache:
     driver: local

@@ -13,6 +13,7 @@ import {
   FolderTree,
   FileSpreadsheet,
   Database,
+  MessageSquare,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PwaInstaller } from '@/components/pwa-installer';
@@ -27,6 +28,7 @@ interface NavbarProps {
   onOpenCategories: () => void;
   onOpenReports: () => void;
   onOpenMaintenance: () => void;
+  onOpenWhatsapp: () => void;
   onCheckAll: () => void;
   isCheckingAll: boolean;
   autoRefreshInterval: number; // en segundos (0 para apagado)
@@ -41,6 +43,7 @@ export function Navbar({
   onOpenCategories,
   onOpenReports,
   onOpenMaintenance,
+  onOpenWhatsapp,
   onCheckAll,
   isCheckingAll,
   autoRefreshInterval,
@@ -169,6 +172,20 @@ export function Navbar({
             <FolderTree className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Categorías</span>
           </Button>
+
+          {/* Botón de WhatsApp Web (solo para administradores) */}
+          {currentUser?.role === 'admin' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onOpenWhatsapp}
+              className="h-8 w-8 p-0 sm:w-auto sm:px-2 sm:h-8 text-xs flex items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10"
+              title="Configurar integración WhatsApp Web"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">WhatsApp</span>
+            </Button>
+          )}
 
           {/* Botón de Mantenimiento y Retención (para admin) */}
           {currentUser?.role === 'admin' && (

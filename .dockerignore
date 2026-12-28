@@ -9,3 +9,6 @@ yarn-error.log*
 Dockerfile*
 docker-compose*
 README.md
+whatsapp-service
+.wwebjs_auth
+.wwebjs_cache

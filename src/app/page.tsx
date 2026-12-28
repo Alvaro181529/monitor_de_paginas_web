@@ -11,6 +11,7 @@ import { UsersDialog } from '@/components/users-dialog';
 import { CategoriesDialog, CategoryItem } from '@/components/categories-dialog';
 import { ReportsDialog } from '@/components/reports-dialog';
 import { MaintenanceDialog } from '@/components/maintenance-dialog';
+import { WhatsappDialog } from '@/components/whatsapp-dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -58,6 +59,7 @@ export default function DashboardPage() {
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const [isReportsOpen, setIsReportsOpen] = useState(false);
   const [isMaintenanceOpen, setIsMaintenanceOpen] = useState(false);
+  const [isWhatsappOpen, setIsWhatsappOpen] = useState(false);
 
   // Consultar usuario actual autenticado
   const fetchCurrentUser = useCallback(async () => {
@@ -229,6 +231,7 @@ export default function DashboardPage() {
         onOpenCategories={() => setIsCategoriesOpen(true)}
         onOpenReports={() => setIsReportsOpen(true)}
         onOpenMaintenance={() => setIsMaintenanceOpen(true)}
+        onOpenWhatsapp={() => setIsWhatsappOpen(true)}
         onCheckAll={handleCheckAll}
         isCheckingAll={isCheckingAll}
         autoRefreshInterval={autoRefreshSec}
@@ -530,6 +533,12 @@ export default function DashboardPage() {
       <UsersDialog
         open={isUsersOpen}
         onOpenChange={setIsUsersOpen}
+        currentUserRole={currentUser?.role}
+      />
+
+      <WhatsappDialog
+        open={isWhatsappOpen}
+        onOpenChange={setIsWhatsappOpen}
         currentUserRole={currentUser?.role}
       />
     </div>
